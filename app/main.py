@@ -1,17 +1,27 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from .db import Base, engine
-from .routers import contacts
+from . import models
+from app.routers import contacts, auth, users
 
-app = FastAPI(
-    title="Contacts API",
-    description="REST API для зберігання та управління контактами",
-    version="1.0.0",
-)
+app = FastAPI(title="Contacts API")
 
 Base.metadata.create_all(bind=engine)
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+app.include_router(auth.router)
+app.include_router(users.router)
 app.include_router(contacts.router)
 
-@app.get("/", tags=["health"])
+
+@app.get("/health")
 def health():
     return {"status": "ok"}

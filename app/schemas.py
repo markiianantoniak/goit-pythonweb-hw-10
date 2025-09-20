@@ -1,27 +1,44 @@
 from pydantic import BaseModel, EmailStr, Field
+from typing import Annotated
 from datetime import date
 
-class ContactBase(BaseModel):
-    first_name: str = Field(min_length=1, max_length=100)
-    last_name: str = Field(min_length=1, max_length=100)
+
+class UserRegister(BaseModel):
     email: EmailStr
-    phone: str = Field(min_length=3, max_length=50)
+    username: str
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+
+class ContactBase(BaseModel):
+    first_name: str
+    last_name: str
+    email: EmailStr
     birthday: date
-    notes: str | None = None
 
 class ContactCreate(ContactBase):
     pass
 
 class ContactUpdate(BaseModel):
-    first_name: str | None = Field(default=None, min_length=1, max_length=100)
-    last_name: str | None = Field(default=None, min_length=1, max_length=100)
+    first_name: str | None = None
+    last_name: str | None = None
     email: EmailStr | None = None
-    phone: str | None = Field(default=None, min_length=3, max_length=50)
     birthday: date | None = None
-    notes: str | None = None
 
 class ContactOut(ContactBase):
     id: int
+    class Config:
+        orm_mode = True
+from pydantic import BaseModel, EmailStr
+
+class UserOut(BaseModel):
+    id: int
+    username: str
+    email: EmailStr
+    verified: bool
 
     class Config:
-        from_attributes = True
+        orm_mode = True
